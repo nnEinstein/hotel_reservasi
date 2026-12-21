@@ -12,7 +12,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare('INSERT INTO users (nama, email, password, no_hp) VALUES (?, ?, ?, ?)');
         $stmt->bind_param('ssss', $nama, $email, $pass, $no_hp);
         $stmt->execute();
-        header('Location: login.php');
+                require_once __DIR__ . '/../includes/kirim_otp.php';
+        $_SESSION['verif_id'] = $conn->insert_id;
+        kirimOtp($conn, $_SESSION['verif_id'], $email);
+        header('Location: verifikasi.php');
         exit;
     } catch (mysqli_sql_exception $e) {
         $error = $e->getCode() === 1062 ? 'Email sudah terdaftar.' : 'Pendaftaran gagal.';
