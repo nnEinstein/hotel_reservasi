@@ -1,0 +1,56 @@
+CREATE DATABASE hotel_reservasi;
+USE hotel_reservasi;
+
+CREATE TABLE users (
+    id_user INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    no_hp VARCHAR(20) NOT NULL,
+    role ENUM('admin','tamu') NOT NULL DEFAULT 'tamu',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE kamar (
+    id_kamar INT AUTO_INCREMENT PRIMARY KEY,
+    nomor_kamar VARCHAR(10) NOT NULL UNIQUE,
+    tipe ENUM('Standard','Deluxe','Suite') NOT NULL,
+    harga_per_malam DECIMAL(10,2) NOT NULL,
+    kapasitas INT NOT NULL
+);
+
+CREATE TABLE reservasi (
+    id_reservasi INT AUTO_INCREMENT PRIMARY KEY,
+    id_user INT NOT NULL,
+    id_kamar INT NOT NULL,
+    tgl_checkin DATE NOT NULL,
+    tgl_checkout DATE NOT NULL,
+    jumlah_tamu INT NOT NULL,
+    total_harga DECIMAL(12,2) NOT NULL,
+    status ENUM('menunggu','dikonfirmasi','checkin','checkout','batal')
+        NOT NULL DEFAULT 'menunggu',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id_user),
+    FOREIGN KEY (id_kamar) REFERENCES kamar(id_kamar),
+    CHECK (tgl_checkout > tgl_checkin)
+);
+
+-- Data contoh kamar
+INSERT INTO kamar (nomor_kamar, tipe, harga_per_malam, kapasitas) VALUES
+('101', 'Standard', 250000, 2),
+('102', 'Standard', 250000, 2),
+('201', 'Deluxe', 400000, 3),
+('301', 'Suite', 750000, 4);
+
+CREATE USER 'hotel_user'@'localhost' IDENTIFIED BY 'ganti_password_ini';
+GRANT ALL PRIVILEGES ON hotel_reservasi.* TO 'hotel_user'@'localhost';
+
+UPDATE hotel_reservasi.users SET role = 'admin' WHERE email = 'admin@gmail.com';
+
+SELECT nama, email, role FROM hotel_reservasi.users;
+
+UPDATE hotel_reservasi.users SET role = 'admin' WHERE id_user = 1;
+
+
+
+
